@@ -10,7 +10,7 @@ This is a command line tool to create Common Voice corpora.
 Version Information
 ===================
 
-**Current Version: 1.5.0** (Python 3.12+ required)
+**Current Version: 1.5.1** (Python 3.12+ required)
 
 Changes since 1.4.x:
 
