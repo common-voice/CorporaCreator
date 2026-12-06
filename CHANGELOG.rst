@@ -2,6 +2,21 @@
 Changelog
 =========
 
+Version 1.5.1 (2026-12-07)
+===========================
+
+- Fixed empty sentences escaping the invalid rule: an empty ``sentence`` field
+  is read as null, which kept its votes, so such clips could ship in
+  validated, train, dev and test with a blank transcript. It is now filled
+  with ``""`` before cleaning, so it ends in ``invalidated.tsv`` with
+  0 up / 2 down votes, as a sentence emptied by cleaning already did
+- Fixed the ``cy``, ``de`` and ``ky`` preprocessors crashing on such a row
+- Tests for an empty and a whitespace-only sentence, with and without a
+  locale preprocessor
+
+  *Issue:* `#108 <https://github.com/common-voice/CorporaCreator/issues/108>`_
+
+
 Version 1.5.0 (2026-03-25)
 ===========================
 
