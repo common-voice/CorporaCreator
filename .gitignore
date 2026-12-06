@@ -48,3 +48,24 @@ MANIFEST
 # Per-project virtualenvs
 .virtualenv/
 .venv
+
+# AI coding assistants (local settings, sessions and caches)
+.claude/
+CLAUDE.local.md
+.cursor/
+.cursorignore
+.windsurf/
+.codeium/
+.continue/
+.aider*
+.codex/
+.gemini/
+.copilot/
+.cline/
+.clinerules
+.roo/
+.kiro/
+.junie/
+.amazonq/
+.tabnine/
+.zed/
