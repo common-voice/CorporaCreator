@@ -83,6 +83,14 @@ class TestPreprocessCommon:
         assert df["up_votes"][0] == 0
         assert df["down_votes"][0] == 2
 
+    def test_empty_field_invalidated(self, tmp_tsv, make_args):
+        # An empty TSV field is read as null; it must not escape the rule
+        rows = [make_row(sentence="", up_votes=5, down_votes=0)]
+        df = self._preprocess(tmp_tsv, make_args, rows)
+        assert df["sentence"][0] == ""
+        assert df["up_votes"][0] == 0
+        assert df["down_votes"][0] == 2
+
     def test_valid_sentence_unchanged(self, tmp_tsv, make_args):
         rows = [make_row(sentence="good sentence", up_votes=3, down_votes=1)]
         df = self._preprocess(tmp_tsv, make_args, rows)
@@ -125,6 +133,38 @@ class TestCorporaCreateAndSave:
         assert out_dir.exists()
         for name in ["other", "invalidated", "validated", "train", "dev", "test"]:
             assert (out_dir / f"{name}.tsv").exists()
+
+    @pytest.mark.parametrize("locale", ["en", "de", "cy", "ky"])
+    def test_empty_sentences_end_in_invalidated(
+        self, tmp_tsv, make_args, tmp_path, locale
+    ):
+        # en has no locale preprocessor; de, cy and ky crashed on a null
+        rows = [
+            make_row(client_id="c1", path="empty.mp3", sentence="",
+                     up_votes=3, down_votes=0, locale=locale),
+            make_row(client_id="c2", path="blank.mp3", sentence="   ",
+                     up_votes=3, down_votes=0, locale=locale),
+            make_row(client_id="c3", path="ok.mp3", sentence="a fine sentence",
+                     up_votes=3, down_votes=0, locale=locale),
+        ]
+        path = tmp_tsv(rows)
+        args = make_args(path, langs=[locale])
+        corpora = Corpora(args)
+        corpora.create()
+        corpora.save(args.directory)
+
+        out_dir = tmp_path / "output" / locale
+
+        def read(name):
+            return pl.read_csv(out_dir / f"{name}.tsv", separator="\t", quote_char=None)
+
+        invalidated = read("invalidated").sort("path")
+        assert invalidated["path"].to_list() == ["blank.mp3", "empty.mp3"]
+        assert invalidated["up_votes"].to_list() == [0, 0]
+        assert invalidated["down_votes"].to_list() == [2, 2]
+        assert read("validated")["path"].to_list() == ["ok.mp3"]
+        for split in ["train", "dev", "test"]:
+            assert not set(read(split)["path"].to_list()) & {"empty.mp3", "blank.mp3"}
 
     def test_invalid_locale_raises(self, tmp_tsv, make_args):
         rows = [make_row(locale="en")]

@@ -152,8 +152,12 @@ class Corpora:
           2. Strip disallowed unicode categories       (vectorized Polars regex)
           3. Normalize whitespace                      (vectorized Polars str ops)
           4. Validity: digits / empty                  (vectorized boolean masks)
+
+        An empty TSV field is read as null. It is filled with "" first, so the
+        empty test below is true for it (a null would make the mask null and
+        keep the votes) and the locale preprocessors never get None.
         """
-        s = df["sentence"].cast(pl.String)
+        s = df["sentence"].cast(pl.String).fill_null("")
 
         # 1. Python-level cleaning: URL decode, HTML tags, HTML entities
         s = s.map_elements(_clean_sentence, return_dtype=pl.String)
